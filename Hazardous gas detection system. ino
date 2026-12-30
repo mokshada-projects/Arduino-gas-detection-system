@@ -1,0 +1,62 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+const int gasSensor = A0;
+const int buzzer = 7;
+
+const int gasThreshold = 70;
+
+void setup()
+{
+  pinMode(buzzer, OUTPUT);
+  digitalWrite(buzzer, LOW);
+
+  Serial.begin(9600);
+
+  lcd.init();
+  lcd.backlight();
+
+  lcd.setCursor(0, 0);
+  lcd.print("Gas Detection");
+
+  lcd.setCursor(0, 1);
+  lcd.print("Initializing...");
+
+  delay(2000);
+  lcd.clear();
+}
+
+void loop()
+{
+  int gasValue = analogRead(gasSensor);
+
+  Serial.print("Gas Sensor Value: ");
+  Serial.println(gasValue);
+
+  lcd.clear();
+
+  if (gasValue >= gasThreshold)
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("SMOKE DETECTED!");
+
+    lcd.setCursor(0, 1);
+    lcd.print("GAS ALERT!");
+
+    digitalWrite(buzzer, HIGH);
+  }
+  else
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("Air is Normal");
+
+    lcd.setCursor(0, 1);
+    lcd.print("No Gas Detected");
+
+    digitalWrite(buzzer, LOW);
+  }
+
+  delay(500);
+}
